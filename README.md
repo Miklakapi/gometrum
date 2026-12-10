@@ -4,7 +4,7 @@
 
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![linux](https://img.shields.io/badge/os-Linux-green)
-![language](https://img.shields.io/badge/language-Go_1.25.1-blue)
+![language](https://img.shields.io/badge/language-Go_1.27.5-blue)
 ![version](https://img.shields.io/github/v/tag/Miklakapi/gometrum)
 
 A lightweight system metrics agent written in Go.
@@ -86,7 +86,7 @@ As a result:
 
 Project is created with:
 
-- Go 1.25.1
+- Go 1.27.5
 - MQTT (Eclipse Paho client)
 - Home Assistant MQTT Discovery
 - gopsutil

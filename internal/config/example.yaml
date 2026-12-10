@@ -42,6 +42,15 @@ log:
       method: POST
       timeout: 2s
 
+      # Optional HTTP Basic Authentication (e.g. endpoint behind a reverse proxy).
+      # Overrides the Authorization header.
+      # basic_auth:
+      #   username: "gometrum"
+      #   password: "LOG_PASSWORD"
+
+      # Accept any TLS certificate. For testing only, prefer trusting your CA.
+      # insecure_skip_verify: true
+
       # Optional HTTP headers
       headers:
         Authorization: "Bearer LOG_API_TOKEN"

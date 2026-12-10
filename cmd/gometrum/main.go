@@ -107,6 +107,8 @@ func main() {
 				logsinks.HttpCodec(sink.Codec),
 				sink.QueueSize,
 				batch,
+				logsinks.BasicAuth(sink.BasicAuth),
+				sink.InsecureSkipVerify,
 			)
 			hs.Start()
 

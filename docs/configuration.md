@@ -120,10 +120,22 @@ Properties:
 - `method` - HTTP method (default: `POST`)
 - `timeout` - request timeout
 - `headers` - optional HTTP headers
+- `basic_auth` - optional HTTP Basic Authentication (`username` and `password`, both required), overrides the `Authorization` header
+- `insecure_skip_verify` - accept any TLS certificate (default: `false`)
 - `level` - minimum level for this sink (optional, inherits from global level)
 - `codec` - payload format
 - `queue_size` - maximum number of buffered log events (optional)
 - `batch` - batching configuration (optional, used only for supported codecs)
+
+Certificates from a public CA work out of the box. If your reverse proxy uses its own CA
+(e.g. Caddy `tls internal`), add its root certificate to the system trust store and restart GoMetrum:
+
+```bash
+sudo cp root.crt /usr/local/share/ca-certificates/caddy-root.crt
+sudo update-ca-certificates
+```
+
+Use `insecure_skip_verify` for testing only.
 
 Supported HTTP codecs:
 
@@ -156,6 +168,9 @@ If the timeout is exceeded:
 - the HTTP request is aborted,
 - the current batch is dropped,
 - the agent continues running.
+
+Failed requests, including non-2xx responses (e.g. `401` for wrong credentials), are reported on stderr
+(visible in `journalctl` when running as a service). The batch is not retried.
 
 ## MQTT section
 

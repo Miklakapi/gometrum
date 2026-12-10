@@ -100,6 +100,7 @@ func normalizeConfig(cfg *Config) {
 		cfg.Log.Sinks[i].URL = strings.TrimSpace(cfg.Log.Sinks[i].URL)
 		cfg.Log.Sinks[i].Method = strings.ToUpper(strings.TrimSpace(cfg.Log.Sinks[i].Method))
 		cfg.Log.Sinks[i].Codec = strings.ToLower(strings.TrimSpace(cfg.Log.Sinks[i].Codec))
+		cfg.Log.Sinks[i].BasicAuth.Username = strings.TrimSpace(cfg.Log.Sinks[i].BasicAuth.Username)
 
 		if cfg.Log.Sinks[i].Headers != nil {
 			normalized := make(map[string]string, len(cfg.Log.Sinks[i].Headers))

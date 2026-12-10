@@ -30,8 +30,16 @@ type LogSink struct {
 
 	Codec string `yaml:"codec"`
 
+	BasicAuth          BasicAuthConfig `yaml:"basic_auth,omitempty"`
+	InsecureSkipVerify bool            `yaml:"insecure_skip_verify,omitempty"`
+
 	QueueSize int             `yaml:"queue_size"`
 	Batch     *LogBatchConfig `yaml:"batch,omitempty"`
+}
+
+type BasicAuthConfig struct {
+	Username string `yaml:"username"`
+	Password string `yaml:"password"`
 }
 
 type LogBatchConfig struct {

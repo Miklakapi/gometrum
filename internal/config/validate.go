@@ -49,7 +49,8 @@ func validateLogLevel(lc LogConfig) error {
 			if sink.Batch != nil {
 				return errors.New(path + ".batch is not supported for type=udp")
 			}
-			if sink.URL != "" || sink.Method != "" || sink.Timeout != 0 || len(sink.Headers) > 0 {
+			if sink.URL != "" || sink.Method != "" || sink.Timeout != 0 || len(sink.Headers) > 0 ||
+				sink.BasicAuth != (BasicAuthConfig{}) || sink.InsecureSkipVerify {
 				return errors.New(path + " contains http-only fields but type=udp")
 			}
 
@@ -81,6 +82,10 @@ func validateLogLevel(lc LogConfig) error {
 
 			if sink.Addr != "" {
 				return errors.New(path + ".addr is not supported for type=http")
+			}
+
+			if (sink.BasicAuth.Username == "") != (sink.BasicAuth.Password == "") {
+				return errors.New(path + ".basic_auth requires both username and password")
 			}
 
 			if sink.Batch != nil {

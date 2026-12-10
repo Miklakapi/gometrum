@@ -27,7 +27,7 @@ jobs:
           RELEASE_VERSION: ${{ github.ref_name }}
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE:/src" -w /src \
-            -e RELEASE_VERSION golang:1.26.11-bookworm bash -c '
+            -e RELEASE_VERSION golang:1.27.5-bookworm bash -c '
               git config --global --add safe.directory /src &&
               apt-get update &&
               apt-get install -y --no-install-recommends gcc-aarch64-linux-gnu libc6-dev-arm64-cross &&

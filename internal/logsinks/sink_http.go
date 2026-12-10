@@ -3,7 +3,10 @@ package logsinks
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
+	"fmt"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 )
@@ -18,8 +21,16 @@ type HttpSink struct {
 	headers map[string]string
 	codec   HttpCodec
 
+	basicAuth          BasicAuth
+	insecureSkipVerify bool
+
 	queue *Queue[LogEvent]
 	batch HttpBatch
+}
+
+type BasicAuth struct {
+	Username string
+	Password string
 }
 
 type HttpBatch struct {
@@ -37,6 +48,8 @@ func NewHttpSink(
 	codec HttpCodec,
 	queueSize int,
 	batch HttpBatch,
+	basicAuth BasicAuth,
+	insecureSkipVerify bool,
 ) *HttpSink {
 	if method == "" {
 		method = http.MethodPost
@@ -61,6 +74,9 @@ func NewHttpSink(
 		codec:    codec,
 		queue:    NewQueue[LogEvent](queueSize),
 		batch:    batch,
+
+		basicAuth:          basicAuth,
+		insecureSkipVerify: insecureSkipVerify,
 	}
 }
 
@@ -79,11 +95,16 @@ func (s *HttpSink) Close() error {
 
 func (s *HttpSink) loop() {
 	client := &http.Client{Timeout: s.timeout}
+	if s.insecureSkipVerify {
+		transport := http.DefaultTransport.(*http.Transport).Clone()
+		transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
+		client.Transport = transport
+	}
 
 	batchable := s.codec == CodecNDJSON || s.codec == CodecLoki
 	if !batchable {
 		for ev := range s.queue.Chan() {
-			_ = s.flush(client, []LogEvent{ev})
+			s.send(client, []LogEvent{ev})
 		}
 		return
 	}
@@ -97,7 +118,7 @@ func (s *HttpSink) loop() {
 		if len(batch) == 0 {
 			return
 		}
-		_ = s.flush(client, batch)
+		s.send(client, batch)
 		batch = batch[:0]
 	}
 
@@ -126,6 +147,13 @@ func (s *HttpSink) loop() {
 			flush()
 			timer.Reset(s.batch.MaxWait)
 		}
+	}
+}
+
+// send reports errors on stderr, because logging them with slog would feed them back into this sink.
+func (s *HttpSink) send(client *http.Client, batch []LogEvent) {
+	if err := s.flush(client, batch); err != nil {
+		fmt.Fprintf(os.Stderr, "log sink %q: %v\n", s.name, err)
 	}
 }
 
@@ -188,12 +216,19 @@ func (s *HttpSink) flush(client *http.Client, batch []LogEvent) error {
 		}
 		req.Header.Set(k, v)
 	}
+	if s.basicAuth.Username != "" {
+		req.SetBasicAuth(s.basicAuth.Username, s.basicAuth.Password)
+	}
 
 	resp, err := client.Do(req)
 	if err != nil {
 		return err
 	}
 	_ = resp.Body.Close()
+
+	if resp.StatusCode >= 300 {
+		return fmt.Errorf("unexpected status: %s", resp.Status)
+	}
 
 	return nil
 }
