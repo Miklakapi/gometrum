@@ -82,4 +82,5 @@ func (m *MQTTClient) Subscribe(topic string, qos byte, handler func(topic string
 
 func (m *MQTTClient) Close() {
 	m.client.Disconnect(250)
+	slog.Info("mqtt disconnected")
 }

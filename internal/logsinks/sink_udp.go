@@ -9,6 +9,7 @@ type UdpSink struct {
 	name  string
 	addr  string
 	queue *Queue[LogEvent]
+	done  chan struct{}
 }
 
 func NewUdpSink(name, addr string, queueSize int) *UdpSink {
@@ -16,6 +17,7 @@ func NewUdpSink(name, addr string, queueSize int) *UdpSink {
 		name:  name,
 		addr:  addr,
 		queue: NewQueue[LogEvent](queueSize),
+		done:  make(chan struct{}),
 	}
 }
 
@@ -29,10 +31,13 @@ func (s *UdpSink) Start() {
 
 func (s *UdpSink) Close() error {
 	s.queue.Close()
+	<-s.done
 	return nil
 }
 
 func (s *UdpSink) loop() {
+	defer close(s.done)
+
 	var err error
 
 	dial := func() net.Conn {

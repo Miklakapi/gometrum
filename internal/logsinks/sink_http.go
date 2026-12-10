@@ -26,6 +26,7 @@ type HttpSink struct {
 
 	queue *Queue[LogEvent]
 	batch HttpBatch
+	done  chan struct{}
 }
 
 type BasicAuth struct {
@@ -74,6 +75,7 @@ func NewHttpSink(
 		codec:    codec,
 		queue:    NewQueue[LogEvent](queueSize),
 		batch:    batch,
+		done:     make(chan struct{}),
 
 		basicAuth:          basicAuth,
 		insecureSkipVerify: insecureSkipVerify,
@@ -90,10 +92,13 @@ func (s *HttpSink) Start() {
 
 func (s *HttpSink) Close() error {
 	s.queue.Close()
+	<-s.done
 	return nil
 }
 
 func (s *HttpSink) loop() {
+	defer close(s.done)
+
 	client := &http.Client{Timeout: s.timeout}
 	if s.insecureSkipVerify {
 		transport := http.DefaultTransport.(*http.Transport).Clone()
