@@ -15,93 +15,13 @@ func validateLogLevel(lc LogConfig) error {
 		return fmt.Errorf("config: log.level must be one of: debug, info, warn, error (got: %s)", lc.Level)
 	}
 
-	for i, sink := range lc.Sinks {
-		path := fmt.Sprintf("config: log.sinks[%d]", i)
+	if lc.Sinks != nil {
+		return errors.New("config: log.sinks was removed in 2.0, use log.loki instead")
+	}
 
-		if sink.Type == "" {
-			return errors.New(path + ".type is required")
-		}
-		if sink.Name == "" {
-			return errors.New(path + ".name is required")
-		}
-		if sink.Level == "" {
-			return errors.New(path + ".level cannot be empty")
-		}
-		if !isValidLogLevel(sink.Level) {
-			return fmt.Errorf("%s.level must be one of: debug, info, warn, error (got: %s)", path, sink.Level)
-		}
-
-		if sink.QueueSize < 1 {
-			return fmt.Errorf("%s.queue_size must be >= 1 (got: %d)", path, sink.QueueSize)
-		}
-
-		switch sink.Type {
-		case "udp":
-			if sink.Addr == "" {
-				return errors.New(path + ".addr is required for type=udp")
-			}
-			if err := validateHostPort(sink.Addr); err != nil {
-				return fmt.Errorf("%s.addr must be host:port (got: %s): %w", path, sink.Addr, err)
-			}
-			if sink.Codec != "" {
-				return errors.New(path + ".codec is not supported for type=udp (udp is text/syslog-like only)")
-			}
-			if sink.Batch != nil {
-				return errors.New(path + ".batch is not supported for type=udp")
-			}
-			if sink.URL != "" || sink.Method != "" || sink.Timeout != 0 || len(sink.Headers) > 0 ||
-				sink.BasicAuth != (BasicAuthConfig{}) || sink.InsecureSkipVerify {
-				return errors.New(path + " contains http-only fields but type=udp")
-			}
-
-		case "http":
-			if sink.URL == "" {
-				return errors.New(path + ".url is required for type=http")
-			}
-			if err := validateHTTPURL(sink.URL); err != nil {
-				return fmt.Errorf("%s.url is invalid: %w", path, err)
-			}
-
-			if sink.Method == "" {
-				return errors.New(path + ".method cannot be empty for type=http")
-			}
-			if !isValidHTTPMethod(sink.Method) {
-				return fmt.Errorf("%s.method must be one of: GET, POST, PUT, PATCH, DELETE (got: %s)", path, sink.Method)
-			}
-
-			if sink.Timeout <= 0 {
-				return errors.New(path + ".timeout must be > 0 for type=http (e.g. \"2s\")")
-			}
-
-			if sink.Codec == "" {
-				return errors.New(path + ".codec cannot be empty for type=http")
-			}
-			if !isValidHTTPCodec(sink.Codec) {
-				return fmt.Errorf("%s.codec must be one of: event_json, text, loki, ndjson (got: %s)", path, sink.Codec)
-			}
-
-			if sink.Addr != "" {
-				return errors.New(path + ".addr is not supported for type=http")
-			}
-
-			if (sink.BasicAuth.Username == "") != (sink.BasicAuth.Password == "") {
-				return errors.New(path + ".basic_auth requires both username and password")
-			}
-
-			if sink.Batch != nil {
-				if sink.Codec != "ndjson" && sink.Codec != "loki" {
-					return fmt.Errorf("%s.batch is only supported for codec=ndjson or codec=loki (got: %s)", path, sink.Codec)
-				}
-				if sink.Batch.MaxItems < 1 {
-					return fmt.Errorf("%s.batch.max_items must be >= 1 (got: %d)", path, sink.Batch.MaxItems)
-				}
-				if sink.Batch.MaxWait <= 0 {
-					return fmt.Errorf("%s.batch.max_wait must be > 0 (got: %s)", path, sink.Batch.MaxWait)
-				}
-			}
-
-		default:
-			return fmt.Errorf("%s.type must be one of: udp, http (got: %s)", path, sink.Type)
+	if lc.Loki != nil {
+		if err := lc.Loki.Validate(); err != nil {
+			return fmt.Errorf("config: log.loki.%w", err)
 		}
 	}
 

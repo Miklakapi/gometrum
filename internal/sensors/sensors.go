@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Miklakapi/gometrum/internal/config"
+	"github.com/Miklakapi/gometrum/v2/internal/config"
 )
 
 type Sensor interface {

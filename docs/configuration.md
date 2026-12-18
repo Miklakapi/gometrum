@@ -52,125 +52,33 @@ At a high level, the configuration file consists of four sections:
 
 ## Log section
 
-The `log` section defines how GoMetrum logs information and where logs are sent.
+The console always gets the logs, `log.loki` also sends them to Grafana Loki.
 
-### Log level
-
-`log.level` defines the global minimum log level.
-
-Supported values: `debug`, `info`, `warn`, `error`.
-
-If not specified, defaults to `info`.
-
----
-
-### Log sinks
-
-Sinks define additional destinations for logs.
-
-Console logging is always enabled.
-
-Each sink has the following common fields:
-
-- `name` - human-readable sink identifier (used for diagnostics and internal logging)
-- `type` - sink type (`udp` or `http`)
-- `level` - minimum log level for this sink (inherits from `log.level` if not specified)
-- `queue_size` - maximum number of buffered log events (optional)
-
-If `queue_size` is not specified:
-
-- defaults to `50`.
-
-Queue size must be greater than or equal to `1`.
-
-When the queue is full:
-
-- the oldest log entries are dropped,
-- the agent continues operating,
-- no backpressure is applied to the main execution loop.
-
-This guarantees deterministic memory usage and prevents blocking the main execution flow.
-
----
-
-#### UDP sink
-
-UDP sends logs as plain text (syslog-like format).
-
-Properties:
-
-- `name` - descriptive identifier of the sink
-- `addr` - destination in `host:port` format
-- `level` - minimum level for this sink (optional, inherits from global level)
-- `queue_size` - maximum number of buffered log events (optional)
-
-UDP logs are sent as plain text messages.<br>
-No authentication or TLS is supported for UDP.
-
----
-
-#### HTTP sink
-
-HTTP sends logs to a REST endpoint.
-
-Properties:
-
-- `name` - descriptive identifier of the sink
-- `url` - target endpoint (`http` or `https`)
-- `method` - HTTP method (default: `POST`)
-- `timeout` - request timeout
-- `headers` - optional HTTP headers
-- `basic_auth` - optional HTTP Basic Authentication (`username` and `password`, both required), overrides the `Authorization` header
-- `insecure_skip_verify` - accept any TLS certificate (default: `false`)
-- `level` - minimum level for this sink (optional, inherits from global level)
-- `codec` - payload format
-- `queue_size` - maximum number of buffered log events (optional)
-- `batch` - batching configuration (optional, used only for supported codecs)
-
-Certificates from a public CA work out of the box. If your reverse proxy uses its own CA
-(e.g. Caddy `tls internal`), add its root certificate to the system trust store and restart GoMetrum:
-
-```bash
-sudo cp root.crt /usr/local/share/ca-certificates/caddy-root.crt
-sudo update-ca-certificates
+```yaml
+log:
+  level: info
+  loki:
+    url: https://loki.example/loki/api/v1/push
+    basic_auth:
+      username: gometrum
+      password: secret
 ```
 
-Use `insecure_skip_verify` for testing only.
+| Option | Description |
+|---|---|
+| `level` | `debug`, `info`, `warn` or `error`, default `info`. Applies to the console and to Loki. |
+| `loki.url` | Push endpoint, `http` or `https`. Required. Redirects are not followed. |
+| `loki.timeout` | Time to wait for Loki, default `3s`. |
+| `loki.basic_auth` | `username` and `password`. |
+| `loki.ca_file` | Certificate of a local CA. |
+| `loki.insecure_skip_verify` | `true` accepts any TLS certificate. For testing only. |
+| `loki.labels` | More labels. |
 
-Supported HTTP codecs:
+Each line has the labels `job=gometrum`, `host` and `device_id` (from `agent.device_id`).
 
-- `event_json` – single structured JSON event per request
-- `text` – plain text log line
-- `ndjson` – newline-delimited JSON (multiple events per request)
-- `loki` – Grafana Loki push API format
+Logs are sent in the background. A record that cannot be sent is not retried, the reason is in `journalctl`.
 
-Batching applies only to:
-
-- `ndjson`
-- `loki`
-
-Batch fields:
-
-- `max_items` - maximum number of log events per request (default: `20`)
-- `max_wait` - maximum time before flushing a partially filled batch (default: `1s`)
-
-A batch is flushed when:
-
-- `max_items` is reached, or
-- `max_wait` expires.
-
-Batching ensures bounded latency and predictable memory usage.
-
-`timeout` uses Go duration format (e.g. `500ms`, `1s`, `2s`).
-
-If the timeout is exceeded:
-
-- the HTTP request is aborted,
-- the current batch is dropped,
-- the agent continues running.
-
-Failed requests, including non-2xx responses (e.g. `401` for wrong credentials), are reported on stderr
-(visible in `journalctl` when running as a service). The batch is not retried.
+Version 2.0 replaced `log.sinks` with `log.loki`, and GoMetrum does not start with the old section.
 
 ## MQTT section
 

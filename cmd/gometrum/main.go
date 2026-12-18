@@ -3,8 +3,8 @@ package main
 import (
 	"context"
 	"fmt"
-	"io"
 	"log/slog"
+	"maps"
 	"net"
 	"os"
 	"os/signal"
@@ -13,16 +13,16 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Miklakapi/gometrum/internal/agent"
-	"github.com/Miklakapi/gometrum/internal/buttons"
-	"github.com/Miklakapi/gometrum/internal/cli"
-	"github.com/Miklakapi/gometrum/internal/config"
-	"github.com/Miklakapi/gometrum/internal/logger"
-	"github.com/Miklakapi/gometrum/internal/logsinks"
-	"github.com/Miklakapi/gometrum/internal/mqtt"
-	"github.com/Miklakapi/gometrum/internal/sensors"
-	"github.com/Miklakapi/gometrum/internal/service"
-	"github.com/Miklakapi/gometrum/internal/version"
+	"github.com/Miklakapi/gometrum/v2/internal/agent"
+	"github.com/Miklakapi/gometrum/v2/internal/buttons"
+	"github.com/Miklakapi/gometrum/v2/internal/cli"
+	"github.com/Miklakapi/gometrum/v2/internal/config"
+	"github.com/Miklakapi/gometrum/v2/internal/logger"
+	"github.com/Miklakapi/gometrum/v2/internal/mqtt"
+	"github.com/Miklakapi/gometrum/v2/internal/sensors"
+	"github.com/Miklakapi/gometrum/v2/internal/service"
+	"github.com/Miklakapi/gometrum/v2/internal/version"
+	"github.com/Miklakapi/lokislog"
 
 	MQTT "github.com/eclipse/paho.mqtt.golang"
 )
@@ -74,79 +74,30 @@ func main() {
 		os.Exit(1)
 	}
 
-	extraHandlers := make([]slog.Handler, 0)
-	sinks := make([]io.Closer, 0)
-	for _, sink := range cfg.Log.Sinks {
-		level, _ := logger.ParseLevel(sink.Level)
+	os.Exit(start(appCtx, flags, cfg))
+}
 
-		switch sink.Type {
-		case "udp":
-			us := logsinks.NewUdpSink(sink.Name, sink.Addr, sink.QueueSize)
-			us.Start()
+// start runs the agent until the context ends, and returns the exit code.
+func start(appCtx context.Context, flags cli.CLI, cfg config.Config) int {
+	closeLogging := setupLogging(cfg)
+	defer closeLogging()
 
-			sinks = append(sinks, us)
-
-			handler := logsinks.NewSinkAdapter(level, func(ev logsinks.LogEvent) bool {
-				return us.Push(ev)
-			})
-
-			extraHandlers = append(extraHandlers, handler)
-		case "http":
-			var batch logsinks.HttpBatch
-			if sink.Batch != nil {
-				batch = logsinks.HttpBatch(*sink.Batch)
-			}
-
-			hs := logsinks.NewHttpSink(
-				sink.Name,
-				cfg.Agent.DeviceID,
-				sink.URL,
-				sink.Method,
-				sink.Timeout,
-				sink.Headers,
-				logsinks.HttpCodec(sink.Codec),
-				sink.QueueSize,
-				batch,
-				logsinks.BasicAuth(sink.BasicAuth),
-				sink.InsecureSkipVerify,
-			)
-			hs.Start()
-
-			sinks = append(sinks, hs)
-
-			handler := logsinks.NewSinkAdapter(level, func(ev logsinks.LogEvent) bool {
-				return hs.Push(ev)
-			})
-
-			extraHandlers = append(extraHandlers, handler)
-
-		default:
-			slog.Warn("unknown log sink type", "type", sink.Type, "name", sink.Name)
-		}
-	}
-	defer func() {
-		for _, s := range sinks {
-			_ = s.Close()
-		}
-	}()
-	logger.Setup(cfg.Log.Level, extraHandlers...)
-
-	err = sensors.Prepare(&cfg)
+	err := sensors.Prepare(&cfg)
 	if err != nil {
 		slog.Error("failed to load sensors configuration", "err", err)
-		os.Exit(1)
+		return 1
 	}
 
 	sens, err := sensors.Build(cfg)
 	if err != nil {
 		slog.Error("failed to create sensors from configuration", "err", err)
-		os.Exit(1)
+		return 1
 	}
 
 	btns, err := buttons.Build(cfg)
 	if err != nil {
 		slog.Error("failed to create sensors from configuration", "err", err)
-		os.Exit(1)
+		return 1
 	}
 
 	s := agent.Settings{
@@ -190,22 +141,57 @@ func main() {
 	a, err := agent.New(s, sens, btns, pub)
 	if err != nil {
 		slog.Error("failed to initialize agent", "err", err)
-		os.Exit(1)
+		return 1
 	}
 
 	if flags.Purge {
 		if err := a.Purge(); err != nil {
 			slog.Error("purge failed", "err", err)
-			os.Exit(1)
+			return 1
 		}
 		slog.Info("purge completed")
-		return
+		return 0
 	}
+
+	slog.Info("started", "version", version.VersionString())
 
 	if err = a.Run(appCtx); err != nil {
 		slog.Error("agent stopped with error", "err", err)
-		os.Exit(1)
+		return 1
 	}
+
+	return 0
+}
+
+// The returned function sends the logs that still wait for Loki.
+func setupLogging(cfg config.Config) (closeLogging func()) {
+	closeLogging = func() {}
+
+	var loki *lokislog.Handler
+	var lokiErr error
+	if cfg.Log.Loki != nil {
+		level, _ := logger.ParseLevel(cfg.Log.Level)
+
+		// Tells the hosts apart, as they are named in Home Assistant.
+		settings := *cfg.Log.Loki
+		settings.Labels = map[string]string{"device_id": cfg.Agent.DeviceID}
+		maps.Copy(settings.Labels, cfg.Log.Loki.Labels)
+
+		loki, lokiErr = lokislog.New(settings, "gometrum", level)
+	}
+
+	if loki != nil {
+		logger.Setup(cfg.Log.Level, loki)
+		closeLogging = loki.Close
+	} else {
+		logger.Setup(cfg.Log.Level)
+	}
+
+	if lokiErr != nil {
+		slog.Error("logs are not sent to Loki", "err", lokiErr)
+	}
+
+	return closeLogging
 }
 
 func printErrorAndExit(err error, code int) {

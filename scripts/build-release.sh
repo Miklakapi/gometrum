@@ -39,7 +39,7 @@ for arch in amd64 arm64; do
   [ "$arch" != arm64 ] || compiler=aarch64-linux-gnu-gcc
   binary="dist/gometrum-linux-$arch"
   GOARCH="$arch" CC="$compiler" go build -mod=readonly -trimpath -buildvcs=true \
-    -ldflags="-X github.com/Miklakapi/gometrum/internal/version.releaseVersion=$tag" \
+    -ldflags="-X github.com/Miklakapi/gometrum/v2/internal/version.releaseVersion=$tag" \
     -o "$binary" ./cmd/gometrum
   if [ "$arch" = amd64 ]; then
     test "$("./$binary" --version)" = "$tag"

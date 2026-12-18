@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/Miklakapi/gometrum/internal/config"
+	"github.com/Miklakapi/gometrum/v2/internal/config"
 	"github.com/NVIDIA/go-nvml/pkg/nvml"
 )
 

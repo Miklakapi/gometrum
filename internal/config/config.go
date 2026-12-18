@@ -90,32 +90,6 @@ func loadBytes(path string) ([]byte, error) {
 func normalizeConfig(cfg *Config) {
 	cfg.Log.Level = strings.ToLower(strings.TrimSpace(cfg.Log.Level))
 
-	for i := range cfg.Log.Sinks {
-		cfg.Log.Sinks[i].Type = strings.ToLower(strings.TrimSpace(cfg.Log.Sinks[i].Type))
-		cfg.Log.Sinks[i].Name = strings.TrimSpace(cfg.Log.Sinks[i].Name)
-		cfg.Log.Sinks[i].Level = strings.ToLower(strings.TrimSpace(cfg.Log.Sinks[i].Level))
-
-		cfg.Log.Sinks[i].Addr = strings.TrimSpace(cfg.Log.Sinks[i].Addr)
-
-		cfg.Log.Sinks[i].URL = strings.TrimSpace(cfg.Log.Sinks[i].URL)
-		cfg.Log.Sinks[i].Method = strings.ToUpper(strings.TrimSpace(cfg.Log.Sinks[i].Method))
-		cfg.Log.Sinks[i].Codec = strings.ToLower(strings.TrimSpace(cfg.Log.Sinks[i].Codec))
-		cfg.Log.Sinks[i].BasicAuth.Username = strings.TrimSpace(cfg.Log.Sinks[i].BasicAuth.Username)
-
-		if cfg.Log.Sinks[i].Headers != nil {
-			normalized := make(map[string]string, len(cfg.Log.Sinks[i].Headers))
-			for k, v := range cfg.Log.Sinks[i].Headers {
-				key := strings.TrimSpace(k)
-				val := strings.TrimSpace(v)
-				if key == "" {
-					continue
-				}
-				normalized[key] = val
-			}
-			cfg.Log.Sinks[i].Headers = normalized
-		}
-	}
-
 	cfg.MQTT.Host = strings.TrimSpace(cfg.MQTT.Host)
 	cfg.MQTT.Username = strings.TrimSpace(cfg.MQTT.Username)
 	cfg.MQTT.Password = strings.TrimSpace(cfg.MQTT.Password)
@@ -177,43 +151,6 @@ func normalizeConfig(cfg *Config) {
 func applyDefaults(cfg *Config) {
 	if cfg.Log.Level == "" {
 		cfg.Log.Level = "info"
-	}
-
-	for i := range cfg.Log.Sinks {
-		if cfg.Log.Sinks[i].Level == "" {
-			cfg.Log.Sinks[i].Level = cfg.Log.Level
-		}
-
-		if cfg.Log.Sinks[i].QueueSize <= 0 {
-			cfg.Log.Sinks[i].QueueSize = 50
-		}
-
-		if cfg.Log.Sinks[i].Type == "http" {
-			if cfg.Log.Sinks[i].Method == "" {
-				cfg.Log.Sinks[i].Method = "POST"
-			}
-			if cfg.Log.Sinks[i].Timeout <= 0 {
-				cfg.Log.Sinks[i].Timeout = 2 * time.Second
-			}
-			if cfg.Log.Sinks[i].Codec == "" {
-				cfg.Log.Sinks[i].Codec = "ndjson"
-			}
-			if cfg.Log.Sinks[i].Headers == nil {
-				cfg.Log.Sinks[i].Headers = map[string]string{}
-			}
-
-			if cfg.Log.Sinks[i].Codec == "ndjson" || cfg.Log.Sinks[i].Codec == "loki" {
-				if cfg.Log.Sinks[i].Batch == nil {
-					cfg.Log.Sinks[i].Batch = &LogBatchConfig{}
-				}
-				if cfg.Log.Sinks[i].Batch.MaxItems <= 0 {
-					cfg.Log.Sinks[i].Batch.MaxItems = 20
-				}
-				if cfg.Log.Sinks[i].Batch.MaxWait <= 0 {
-					cfg.Log.Sinks[i].Batch.MaxWait = 1 * time.Second
-				}
-			}
-		}
 	}
 
 	if cfg.MQTT.Port == 0 {

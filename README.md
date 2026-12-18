@@ -78,7 +78,7 @@ As a result:
 - Home Assistant button entities for executing host commands
 - Availability reporting (`online` / `offline`)
 - Discovery cleanup (`--purge` mode)
-- Structured logging sinks (UDP and HTTP with multiple codecs and batching)
+- Logs to Grafana Loki
 - Low runtime overhead
 - Bash and Zsh tab completion, installed automatically by the Debian package
 

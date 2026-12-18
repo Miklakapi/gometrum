@@ -148,7 +148,7 @@ adapt this migration to the existing unit's `ExecStart`.
 Developers may still build with Go and a C compiler (CGO is required):
 
 ```bash
-go install github.com/Miklakapi/gometrum/cmd/gometrum@latest
+go install github.com/Miklakapi/gometrum/v2/cmd/gometrum@latest
 ```
 
 This installs to `$(go env GOPATH)/bin`, or `GOBIN` when configured. It does

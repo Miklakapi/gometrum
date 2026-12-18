@@ -1,3 +1,5 @@
+github.com/Miklakapi/lokislog v0.2.0 h1:8VHjEjKvKgoF/7AI1llM6yApvCqlXv2NsGM3udU3jSA=
+github.com/Miklakapi/lokislog v0.2.0/go.mod h1:Gy8Shc6mq1+mHcaqNVznBK4kDynhFnW8ahwKf9Fq3gw=
 github.com/NVIDIA/go-nvml v0.13.5-0 h1:2AJgjNJ2TrvKON05NlqPRLvwcP/nW+VuCVdMt2zJP9A=
 github.com/NVIDIA/go-nvml v0.13.5-0/go.mod h1:fEymWBlTqky9Flgv5Aj3EFVdRqzxZjKl/TngyRcZAoI=
 github.com/ebitengine/purego v0.11.3 h1:OB+JLpdm7ioymhyA+6s5kbb/uOuYycAgL8NNTFc5MLg=

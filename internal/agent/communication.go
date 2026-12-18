@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/Miklakapi/gometrum/internal/sensors"
+	"github.com/Miklakapi/gometrum/v2/internal/sensors"
 )
 
 type haSensorDiscovery struct {

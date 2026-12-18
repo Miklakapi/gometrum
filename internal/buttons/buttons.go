@@ -6,7 +6,7 @@ import (
 	"os/exec"
 	"time"
 
-	"github.com/Miklakapi/gometrum/internal/config"
+	"github.com/Miklakapi/gometrum/v2/internal/config"
 )
 
 type Button interface {

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Miklakapi/gometrum/internal/config"
+	"github.com/Miklakapi/gometrum/v2/internal/config"
 
 	"github.com/shirou/gopsutil/v4/cpu"
 	"github.com/shirou/gopsutil/v4/load"

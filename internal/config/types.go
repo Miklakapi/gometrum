@@ -1,6 +1,10 @@
 package config
 
-import "time"
+import (
+	"time"
+
+	"github.com/Miklakapi/lokislog"
+)
 
 type Config struct {
 	Log     LogConfig               `yaml:"log"`
@@ -11,40 +15,11 @@ type Config struct {
 }
 
 type LogConfig struct {
-	Level string    `yaml:"level"`
-	Sinks []LogSink `yaml:"sinks"`
-}
+	Level string           `yaml:"level"` // debug, info, warn or error. Default info.
+	Loki  *lokislog.Config `yaml:"loki"`  // Missing means logs stay on the console.
 
-type LogSink struct {
-	Type string `yaml:"type"`
-	Name string `yaml:"name"`
-
-	Level string `yaml:"level"`
-
-	Addr string `yaml:"addr"`
-
-	URL     string            `yaml:"url"`
-	Method  string            `yaml:"method"`
-	Timeout time.Duration     `yaml:"timeout"`
-	Headers map[string]string `yaml:"headers"`
-
-	Codec string `yaml:"codec"`
-
-	BasicAuth          BasicAuthConfig `yaml:"basic_auth,omitempty"`
-	InsecureSkipVerify bool            `yaml:"insecure_skip_verify,omitempty"`
-
-	QueueSize int             `yaml:"queue_size"`
-	Batch     *LogBatchConfig `yaml:"batch,omitempty"`
-}
-
-type BasicAuthConfig struct {
-	Username string `yaml:"username"`
-	Password string `yaml:"password"`
-}
-
-type LogBatchConfig struct {
-	MaxItems int           `yaml:"max_items"`
-	MaxWait  time.Duration `yaml:"max_wait"`
+	// Removed in 2.0. Read only to tell apart an old file, which would be silently ignored.
+	Sinks any `yaml:"sinks"`
 }
 
 type MQTTConfig struct {

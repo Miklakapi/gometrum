@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Miklakapi/gometrum/internal/config"
+	"github.com/Miklakapi/gometrum/v2/internal/config"
 )
 
 type hostIPSensor struct {

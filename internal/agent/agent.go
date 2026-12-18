@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Miklakapi/gometrum/internal/buttons"
-	"github.com/Miklakapi/gometrum/internal/mqtt"
-	"github.com/Miklakapi/gometrum/internal/sensors"
+	"github.com/Miklakapi/gometrum/v2/internal/buttons"
+	"github.com/Miklakapi/gometrum/v2/internal/mqtt"
+	"github.com/Miklakapi/gometrum/v2/internal/sensors"
 )
 
 type agent struct {
