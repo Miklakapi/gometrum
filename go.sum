@@ -1,7 +1,7 @@
-github.com/Miklakapi/lokislog v0.2.0 h1:8VHjEjKvKgoF/7AI1llM6yApvCqlXv2NsGM3udU3jSA=
-github.com/Miklakapi/lokislog v0.2.0/go.mod h1:Gy8Shc6mq1+mHcaqNVznBK4kDynhFnW8ahwKf9Fq3gw=
-github.com/NVIDIA/go-nvml v0.13.5-0 h1:2AJgjNJ2TrvKON05NlqPRLvwcP/nW+VuCVdMt2zJP9A=
-github.com/NVIDIA/go-nvml v0.13.5-0/go.mod h1:fEymWBlTqky9Flgv5Aj3EFVdRqzxZjKl/TngyRcZAoI=
+github.com/Miklakapi/lokislog v1.0.0 h1:lXocvWFbRVsZkdODIvTwtht7QD21M0Q1j6Jz6A/rY84=
+github.com/Miklakapi/lokislog v1.0.0/go.mod h1:Gy8Shc6mq1+mHcaqNVznBK4kDynhFnW8ahwKf9Fq3gw=
+github.com/NVIDIA/go-nvml v0.13.5-1 h1:Bo6WardsdQ6VXg65nci+6vrGMZGUjsSmJ2HJSYIfqg8=
+github.com/NVIDIA/go-nvml v0.13.5-1/go.mod h1:fEymWBlTqky9Flgv5Aj3EFVdRqzxZjKl/TngyRcZAoI=
 github.com/ebitengine/purego v0.11.3 h1:OB+JLpdm7ioymhyA+6s5kbb/uOuYycAgL8NNTFc5MLg=
 github.com/ebitengine/purego v0.11.3/go.mod h1:DCHPP08djqhNSoTfImcnHYQRZmd0qhakvrozqaEYhGQ=
 github.com/eclipse/paho.mqtt.golang v1.5.2 h1:4pcXsR3nR9gJuHCpBC8UF6rTehpIoHrYRm+hGOCq7ZM=
@@ -17,8 +17,8 @@ github.com/lufia/plan9stats v0.0.0-20261101121723-be84dd9509a0 h1:bGmNmV0W+HWMJy
 github.com/lufia/plan9stats v0.0.0-20261101121723-be84dd9509a0/go.mod h1:autxFIvghDt3jPTLoqZ9OZ7s9qTGNAWmYCjVFWPX/zg=
 github.com/power-devops/perfstat v0.0.0-20260916203055-22a1a467d9f0 h1:XA01Vk/wv9YikCi1V51yRzIHPMT5of9+cMpZoZvDn/M=
 github.com/power-devops/perfstat v0.0.0-20260916203055-22a1a467d9f0/go.mod h1:OmDBASR4679mdNQnz2pUhc2G8CO2JrUAVFDRBDP/hJE=
-github.com/shirou/gopsutil/v4 v4.26.11 h1:o1ZqIGUDTc3L0t245IEnQI3Yso8EVFunN/Kb2DpqTsc=
-github.com/shirou/gopsutil/v4 v4.26.11/go.mod h1:hBBe7kP+fLoN6mB78ZXDHZ2sYFI25yHyrErDVCvNb2M=
+github.com/shirou/gopsutil/v4 v4.26.12 h1:8pDqPIxqs1OeZ0jsI/33ObxjRwCH6K6wJiss1EWPaME=
+github.com/shirou/gopsutil/v4 v4.26.12/go.mod h1:X1R3SdS0geA1b2JZH4zSMx7tF2Z3vW7gkxs0BMxuMJI=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/tklauser/go-sysconf v0.4.0 h1:7H0uAN+7RkwWRaxhYXDLqa5V3LPrJeV8wmD9dRUgPQU=
